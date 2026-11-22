@@ -1,0 +1,18 @@
+{
+  "threshold": 0.7638336565990466,
+  "fpr_limit": 0.05,
+  "validation_tpr_at_fpr5": 0.5272988505747126,
+  "validation_fpr_actual": 0.049844861712940676,
+  "training_months": [
+    0,
+    1,
+    2
+  ],
+  "validation_months": [
+    3
+  ],
+  "model": "LightGBM",
+  "seed": 42,
+  "roc_auc": 0.8848100572483645,
+  "pr_auc": 0.12888506658036297
+}
