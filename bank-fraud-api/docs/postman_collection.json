@@ -39,6 +39,14 @@
         },
         "url": { "raw": "{{base_url}}/predict", "host": ["{{base_url}}"], "path": ["predict"] }
       }
+    },
+    {
+      "name": "Health check (expect 200, public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+      }
     }
   ]
 }
