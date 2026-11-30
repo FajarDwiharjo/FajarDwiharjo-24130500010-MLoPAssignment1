@@ -1,0 +1,81 @@
+{
+  "slide_size": "16:9",
+  "slides": [
+    {
+      "layout": "blank",
+      "notes": "Pembukaan: latar belakang dan proses pembuatan model deteksi penipuan pembukaan rekening bank.",
+      "shapes": [
+        {"type": "rectangle", "left": 0, "top": 0, "width": 13.333, "height": 1.0, "fill": "1F3864", "text": ""},
+        {"type": "rectangle", "left": 0, "top": 1.0, "width": 13.333, "height": 0.06, "fill": "2E75B6", "text": ""}
+      ],
+      "textboxes": [
+        {"left": 0.5, "top": 0.18, "width": 12.3, "height": 0.6, "text": "Deteksi Penipuan Pembukaan Rekening Bank — Proses & Metode", "size": 28, "bold": true, "color": "FFFFFF"},
+        {"left": 0.5, "top": 0.82, "width": 12.3, "height": 0.3, "text": "Model pemberian skor fraud (probabilitas aplikasi adalah penipuan) pada pengajuan rekening online", "size": 13, "italic": true, "color": "BDD7EE"}
+      ],
+      "bullets": [
+        {"text": "Data: Kaggle Bank Account Fraud (BAF), varian Base; 547.975 baris (bulan 0–3), tingkat fraud 0,97% (5.288 kasus)", "size": 14},
+        {"text": "Label: fraud_bool (1 = penipuan, 0 = jujur); file mentah Base.csv tidak diubah", "size": 14},
+        {"text": "Pembagian berbasis waktu: latih bulan 0–2, validasi bulan 3; kolom month bukan fitur (hindari kebocoran waktu)", "size": 14},
+        {"text": "Preprocessing (ColumnTransformer): kode −1 → missing, imputasi median/modus berdasarkan data latih, one-hot encoding", "size": 14},
+        {"text": "Model utama: LightGBM dengan scale_pos_weight untuk ketidakseimbangan kelas ~1%", "size": 14, "bold": true, "color": "1F3864"},
+        {"text": "Tuning: RandomizedSearchCV (4 kandidat × 2-fold CV) hanya pada data latih", "size": 14},
+        {"text": "Dibandingkan baseline: Logistic Regression dan Random Forest", "size": 14}
+      ],
+      "images": [{"path": "C:/Users/NAvroshy/Documents/GitHub/FajarDwiharjo-24130500010-MLoPAssignment1/reports/eda_fraud_by_month.png", "left": 7.1, "top": 1.6, "width": 5.9}],
+      "footer": "MLOps Assignment 1 — Deteksi Penipuan Pembukaan Rekening Bank",
+      "slide_number": true
+    },
+    {
+      "layout": "blank",
+      "notes": "Hasil evaluasi pada data validasi bulan 3: metrik utama TPR@FPR5, ambang batas, dan perbandingan model.",
+      "shapes": [
+        {"type": "rectangle", "left": 0, "top": 0, "width": 13.333, "height": 1.0, "fill": "1F3864", "text": ""},
+        {"type": "rectangle", "left": 0, "top": 1.0, "width": 13.333, "height": 0.06, "fill": "2E75B6", "text": ""}
+      ],
+      "textboxes": [
+        {"left": 0.5, "top": 0.18, "width": 12.3, "height": 0.6, "text": "Hasil Evaluasi Model (Data Validasi, Bulan 3)", "size": 28, "bold": true, "color": "FFFFFF"},
+        {"left": 0.5, "top": 0.82, "width": 12.3, "height": 0.3, "text": "Metrik utama: TPR pada FPR = 5%; ambang batas dipilih pada validasi dan dikunci", "size": 13, "italic": true, "color": "BDD7EE"}
+      ],
+      "tables": [{"left": 0.5, "top": 1.45, "width": 6.4, "height": 1.9, "rows": [
+        ["Model", "TPR@FPR5", "ROC-AUC", "PR-AUC"],
+        ["LightGBM (utama)", "0,5273", "0,8848", "0,1289"],
+        ["Random Forest", "0,4986", "0,8948", "0,1183"],
+        ["Logistic Regression", "0,5151", "0,8912", "0,1236"]
+      ]}],
+      "bullets": [
+        {"text": "Ambang batas: 0,763834 (dipilih pada validasi, kemudian dikunci)", "size": 13},
+        {"text": "FPR aktual: 0,0498 (≤ 0,05) terpenuhi", "size": 13},
+        {"text": "TPR: 0,5273 → 52,7% penipuan tertangkap", "size": 13},
+        {"text": "1.392 penipuan: 734 tertangkap, 658 terlewat", "size": 13},
+        {"text": "149.544 jujur: 7.454 ditandai, 142.090 lolos", "size": 13},
+        {"text": "LightGBM dipilih karena TPR@FPR5 tertinggi meski ROC-AUC sedikit lebih rendah", "size": 13, "bold": true, "color": "1F3864"}
+      ],
+      "images": [{"path": "C:/Users/NAvroshy/Documents/GitHub/FajarDwiharjo-24130500010-MLoPAssignment1/reports/roc_validation.png", "left": 7.1, "top": 1.6, "width": 5.9}],
+      "footer": "MLOps Assignment 1 — Deteksi Penipuan Pembukaan Rekening Bank",
+      "slide_number": true
+    },
+    {
+      "layout": "blank",
+      "notes": "Pentingnya fitur dan kesimpulan: apa yang mendorong skor fraud, batasan model, dan langkah selanjutnya.",
+      "shapes": [
+        {"type": "rectangle", "left": 0, "top": 0, "width": 13.333, "height": 1.0, "fill": "1F3864", "text": ""},
+        {"type": "rectangle", "left": 0, "top": 1.0, "width": 13.333, "height": 0.06, "fill": "2E75B6", "text": ""}
+      ],
+      "textboxes": [
+        {"left": 0.5, "top": 0.18, "width": 12.3, "height": 0.6, "text": "Pentingnya Fitur & Kesimpulan", "size": 28, "bold": true, "color": "FFFFFF"},
+        {"left": 0.5, "top": 0.82, "width": 12.3, "height": 0.3, "text": "Fitur-fitur yang paling mendorong skor fraud dan batasan model", "size": 13, "italic": true, "color": "BDD7EE"}
+      ],
+      "bullets": [
+        {"text": "Grafik di sebelah kanan menunjukkan fitur terpenting dalam menentukan skor fraud", "size": 14},
+        {"text": "Model memberikan setiap pengajuan pembukaan rekening online sebuah skor fraud (probabilitas penipuan)", "size": 14},
+        {"text": "Tujuan operasi: tangkap sebanyak mungkin penipu sambil batasi paling banyak 5% pelanggan jujur ditandai", "size": 14},
+        {"text": "Pipeline disimpan: models/fraud_model.joblib (preprocessing + LightGBM) dan models/threshold.json", "size": 14},
+        {"text": "Keterbatasan: data sintetik (GAN), hanya 4 bulan, validasi 1 bulan, belum diuji produksi langsung", "size": 14},
+        {"text": "Atribut terlindungi (usia, pendapatan, status pekerjaan) hanya catatan keadilan, bukan dasar keputusan", "size": 14}
+      ],
+      "images": [{"path": "C:/Users/NAvroshy/Documents/GitHub/FajarDwiharjo-24130500010-MLoPAssignment1/reports/feature_importance.png", "left": 7.1, "top": 1.6, "width": 5.9}],
+      "footer": "MLOps Assignment 1 — Deteksi Penipuan Pembukaan Rekening Bank",
+      "slide_number": true
+    }
+  ]
+}

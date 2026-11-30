@@ -14,10 +14,10 @@ Model yang memberi setiap pengajuan pembukaan rekening online sebuah **skor frau
 4. Atau jalankan dari baris perintah: `jupyter nbconvert --to notebook --execute notebooks/fraud_detection.ipynb --output notebooks/fraud_detection.ipynb`.
 
 ## Metode
-Pipeline preprocessing (`ColumnTransformer` → imputasi median/modus, penanganan kode `-1` sebagai missing, one-hot encoding) digabungkan dengan **LightGBM** (`scale_pos_weight` untuk ketidakseimbangan kelas ~1%). Hyperparameter dicari dengan **RandomizedSearchCV (4 kandidat × 2-fold CV)** hanya pada data latih. Dibandingkan dengan baseline **Logistic Regression** dan **Random Forest**.
+Pipeline preprocessing (`ColumnTransformer` → imputasi median/modus, penanganan kode `-1` sebagai missing, one-hot encoding) digabungkan dengan **HistGradientBoostingClassifier** dari scikit-learn. Hyperparameter dicari dengan **RandomizedSearchCV (4 kandidat × 2-fold CV)** hanya pada data latih. Dibandingkan dengan baseline **Logistic Regression** dan **Random Forest**.
 
 ## Mengapa metode ini
-Cocok untuk data tabel bercampur numerik dan kategorik, menangani missing values, cepat dilatih di laptop, dan bekerja dengan bobot kelas. Hasil validasi (ROC-AUC): LightGBM 0,8848, Random Forest 0,8948, Logistic Regression 0,8912. LightGBM dipilih sebagai model utama karena TPR@FPR5 tertinggi.
+Cocok untuk data tabel bercampur numerik dan kategorik, menangani missing values, cepat dilatih di laptop, dan bekerja dengan bobot kelas. Hasil validasi (ROC-AUC): HistGradientBoostingClassifier 0,9076, Random Forest 0,8948, Logistic Regression 0,8912. HistGradientBoostingClassifier dipilih sebagai model utama karena TPR@FPR5 tertinggi.
 
 ## Pembagian data
 Berbasis waktu: latih pada bulan **0–2**, validasi pada bulan **3**. Pola fraud bergeser seiring waktu, sehingga pemilihan acak akan mencampur masa lalu dan masa depan dan memperlebih performa. Kolom `month` **tidak** digunakan sebagai fitur (hanya untuk pembagian), sehingga model tidak belajar efek kalender yang tidak akan terulang.
@@ -26,11 +26,11 @@ Berbasis waktu: latih pada bulan **0–2**, validasi pada bulan **3**. Pola frau
 
 | Model | TPR@FPR5 | ROC-AUC | PR-AUC |
 |-------|----------|---------|--------|
-| LightGBM (utama) | **0,5273** | 0,8848 | 0,1289 |
+| HistGradientBoostingClassifier (utama) | **0,5625** | 0,9076 | 0,1484 |
 | Random Forest | 0,4986 | 0,8948 | 0,1183 |
 | Logistic Regression | 0,5151 | 0,8912 | 0,1236 |
 
-Metrik utama: TPR = **0,5273** pada ambang batas **0,763834** (dipilih pada validasi), FPR aktual **0,0498** (≤ 0,05). Dari 1.392 penipuan pada validasi, 734 tertangkap dan 658 terlewat; 7.454 dari 149.544 pelanggan jujur ditandai.
+Metrik utama: TPR = **0,5625** pada ambang batas **0,051342** (dipilih pada validasi), FPR aktual **0,0498** (≤ 0,05). Dari 1.392 penipuan pada validasi, 783 tertangkap dan 609 terlewat; 7.445 dari 149.544 pelanggan jujur ditandai.
 
 ## File yang disimpan
 - `models/fraud_model.joblib`: pipeline lengkap (preprocessing + model), dimuat dengan `joblib.load`.

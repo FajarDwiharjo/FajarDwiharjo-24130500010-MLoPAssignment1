@@ -1,0 +1,18 @@
+{
+  "threshold": 0.051341762270918676,
+  "fpr_limit": 0.05,
+  "validation_tpr_at_fpr5": 0.5625,
+  "validation_fpr_actual": 0.04978467875675387,
+  "training_months": [
+    0,
+    1,
+    2
+  ],
+  "validation_months": [
+    3
+  ],
+  "model": "HistGradientBoostingClassifier",
+  "seed": 42,
+  "roc_auc": 0.907581605552143,
+  "pr_auc": 0.1484480806468353
+}

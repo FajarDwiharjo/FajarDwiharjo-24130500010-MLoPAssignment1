@@ -1,0 +1,44 @@
+{
+  "info": {
+    "name": "Fraud Scoring API",
+    "_postman_id": "fraud-scoring-api-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection for the Fraud Scoring API (POST /predict). Protected by a static x-api-key."
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000", "type": "string" },
+    { "key": "api_key", "value": "dev-secret-key", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Valid request (expect 200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-api-key", "value": "{{api_key}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.2,\n  \"name_email_similarity\": 0.728,\n  \"prev_address_months_count\": 21,\n  \"current_address_months_count\": 6,\n  \"customer_age\": 30,\n  \"days_since_request\": 0.027,\n  \"intended_balcon_amount\": 37.45,\n  \"payment_type\": \"AA\",\n  \"zip_count_4w\": 1119,\n  \"velocity_6h\": 7478.32,\n  \"velocity_24h\": 6676.73,\n  \"velocity_4w\": 4946.44,\n  \"bank_branch_count_8w\": 1362,\n  \"date_of_birth_distinct_emails_4w\": 10,\n  \"employment_status\": \"CA\",\n  \"credit_risk_score\": 203,\n  \"email_is_free\": 0,\n  \"housing_status\": \"BC\",\n  \"phone_home_valid\": 0,\n  \"phone_mobile_valid\": 1,\n  \"bank_months_count\": 1,\n  \"has_other_cards\": 0,\n  \"proposed_credit_limit\": 200.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"session_length_in_minutes\": 6.19,\n  \"device_os\": \"other\",\n  \"keep_alive_session\": 1,\n  \"device_distinct_emails_8w\": 1,\n  \"device_fraud_count\": 0\n}"
+        },
+        "url": { "raw": "{{base_url}}/predict", "host": ["{{base_url}}"], "path": ["predict"] }
+      }
+    },
+    {
+      "name": "Wrong / missing API key (expect 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-api-key", "value": "wrong-key" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.2,\n  \"name_email_similarity\": 0.728\n}"
+        },
+        "url": { "raw": "{{base_url}}/predict", "host": ["{{base_url}}"], "path": ["predict"] }
+      }
+    }
+  ]
+}

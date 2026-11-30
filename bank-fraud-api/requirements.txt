@@ -1,0 +1,11 @@
+# API service for fraud scoring. Versions pinned for reproducibility.
+# scikit-learn MUST match the version used to export models/fraud_model.joblib.
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+scikit-learn==1.9.1
+joblib==1.6.0
+pandas==3.1.1
+numpy==2.5.5
+pytest==9.2.0
+httpx==0.28.1
