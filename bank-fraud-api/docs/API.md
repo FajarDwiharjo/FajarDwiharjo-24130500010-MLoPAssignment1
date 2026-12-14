@@ -28,6 +28,10 @@ Request tanpa kunci atau dengan kunci salah → **401** `{"detail": "Invalid or 
 
 Body: objek JSON dengan satu kunci per fitur (30 fitur), nama kolom sama persis dengan data pelatihan. Satu baris per request.
 
+Field tambahan opsional: `metadata` (JSON bebas, mis. `{"parameter1": "0.1", "parameter2": "0.1"}`). Digunakan sebagai catatan klien saja, **tidak** dibaca atau dipakai oleh model untuk prediksi.
+
+Query parameter opsional: `?explain=true`. Jika dikirim, response akan menyertakan kolom tambahan `top_features` berisi 8 fitur paling berpengaruh dengan `confidence` score (rentang 0-1; fitur teratas = 1.00). Default tanpa parameter ini tetap mengembalikan tepat lima kolom.
+
 ### Contoh request
 
 ```http
