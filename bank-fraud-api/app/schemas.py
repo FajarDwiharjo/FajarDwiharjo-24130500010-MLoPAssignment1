@@ -7,7 +7,7 @@ observed in the training data.
 ``PredictResponse`` keeps exactly the five contract fields (D4) so they are
 easy to change in one place.
 """
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -93,6 +93,12 @@ class PredictRequest(BaseModel):
     device_distinct_emails_8w: float = Field(..., description="Distinct device emails over 8 weeks; -1 = missing.", examples=[1])
     device_fraud_count: int = Field(..., description="Device fraud count.", examples=[0])
 
+    metadata: dict[str, Any] | None = Field(
+        default=None,
+        description="Catatan bebas dari klien (mis. parameter1, parameter2, dst.). Tidak digunakan oleh model untuk prediksi.",
+        examples=[{"parameter1": "0.1", "parameter2": "0.1"}],
+    )
+
     model_config = {
         "json_schema_extra": {"example": _PREDICT_REQUEST_EXAMPLE},
     }
@@ -109,4 +115,37 @@ class PredictResponse(BaseModel):
 
     model_config = {
         "json_schema_extra": {"example": _PREDICT_RESPONSE_EXAMPLE},
+    }
+
+
+class FeatureImportance(BaseModel):
+    """Satu fitur dengan sebesar kepentingan dan confidence score (0-1)."""
+
+    feature: str = Field(..., description="Nama fitur.", examples=["credit_risk_score"])
+    importance: float = Field(..., description="Skor kepentingan mentah dari model.", examples=[0.24])
+    confidence: float = Field(
+        ...,
+        description="Confidence score (importance dibagi importance tertinggi, rentang 0-1).",
+        examples=[1.0],
+    )
+
+
+class ExplainResponse(PredictResponse):
+    """PredictResponse ditambah top_features (hanya muncul saat ?explain=true)."""
+
+    top_features: list[FeatureImportance] = Field(
+        default=[],
+        description="Delapan fitur paling berpengaruh terhadap skor (hanya saat explain=true).",
+    )
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                **_PREDICT_RESPONSE_EXAMPLE,
+                "top_features": [
+                    {"feature": "credit_risk_score", "importance": 0.24, "confidence": 1.0},
+                    {"feature": "velocity_24h", "importance": 0.18, "confidence": 0.75},
+                ],
+            }
+        },
     }

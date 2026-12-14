@@ -95,3 +95,52 @@ def test_deterministic_same_score_twice():
         r2 = ac.post("/predict", json=VALID, headers={"x-api-key": API_KEY})
     assert r1.status_code == 200 and r2.status_code == 200
     assert r1.json()["fraud_score"] == r2.json()["fraud_score"]
+
+
+def test_metadata_field_is_accepted_and_ignored():
+    """Field metadata (JSON bebas) tidak memengaruhi prediksi."""
+    payload = dict(VALID)
+    payload["metadata"] = {"parameter1": "0.1", "parameter2": "0.1", "parameter23": "0.1"}
+    with client() as ac:
+        resp = ac.post("/predict", json=payload, headers={"x-api-key": API_KEY})
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert set(body.keys()) == {"model_name", "model_version", "fraud_score", "is_fraud", "threshold"}
+
+
+def test_explain_true_returns_top_features_with_confidence():
+    with client() as ac:
+        resp = ac.post(
+            "/predict?explain=true",
+            json=VALID,
+            headers={"x-api-key": API_KEY},
+        )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert set(body.keys()) == {
+        "model_name",
+        "model_version",
+        "fraud_score",
+        "is_fraud",
+        "threshold",
+        "top_features",
+    }
+    assert isinstance(body["top_features"], list)
+    if body["top_features"]:
+        fi = body["top_features"][0]
+        assert set(fi.keys()) == {"feature", "importance", "confidence"}
+        assert 0.0 <= fi["confidence"] <= 1.0
+        # Fitur teratas harus confidence 1.0
+        assert body["top_features"][0]["confidence"] == 1.0
+        # Confidence harus menurun (atau sama)
+        confs = [f["confidence"] for f in body["top_features"]]
+        assert confs == sorted(confs, reverse=True)
+        assert len(body["top_features"]) <= 8
+
+
+def test_explain_false_stays_five_columns():
+    with client() as ac:
+        resp = ac.post("/predict", json=VALID, headers={"x-api-key": API_KEY})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert set(body.keys()) == {"model_name", "model_version", "fraud_score", "is_fraud", "threshold"}

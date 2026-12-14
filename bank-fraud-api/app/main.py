@@ -9,14 +9,28 @@ Swagger UI is available at /docs and the OpenAPI schema at /openapi.json.
 import logging
 from contextlib import asynccontextmanager
 
+from typing import Union
+
 import pandas as pd
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 from .config import API_KEY, MODEL_NAME
-from .model_loader import bundle, get_model, get_model_version, get_threshold, load_bundle
+from .model_loader import (
+    bundle,
+    get_feature_importance,
+    get_model,
+    get_model_version,
+    get_threshold,
+    load_bundle,
+)
 from .security import verify_api_key
-from .schemas import PredictRequest, PredictResponse
+from .schemas import (
+    ExplainResponse,
+    FeatureImportance,
+    PredictRequest,
+    PredictResponse,
+)
 
 logger = logging.getLogger("fraud_api")
 
@@ -52,17 +66,21 @@ app = FastAPI(
 
 @app.post(
     "/predict",
-    response_model=PredictResponse,
+    response_model=Union[PredictResponse, ExplainResponse],
     dependencies=[Depends(verify_api_key)],
     summary="Score one application for fraud",
-    response_description="The five-field fraud scoring response.",
+    response_description="The five-field fraud scoring response, plus top_features when ?explain=true.",
 )
-async def predict(req: PredictRequest) -> PredictResponse:
+async def predict(req: PredictRequest, explain: bool = Query(False, description="Jika true, sertakan top 8 fitur penting dengan confidence score.")) -> Union[PredictResponse, ExplainResponse]:
     """Score a single application.
 
     Converts the request body to a one-row DataFrame keyed by the training
     column names, calls ``model.predict_proba(df)[:, 1]``, applies the saved
     threshold, and returns the contract response.
+
+    When ``explain=true``, also returns the top 8 most important features
+    with a confidence score (importance divided by the highest importance,
+    range 0-1; the top feature is 1.00).
     """
     try:
         model = get_model()
@@ -77,15 +95,51 @@ async def predict(req: PredictRequest) -> PredictResponse:
 
     is_fraud = bool(score >= threshold)
     logger.info(
-        "prediction model_version=%s fraud_score=%.6f is_fraud=%s",
-        get_model_version(), score, is_fraud,
+        "prediction model_version=%s fraud_score=%.6f is_fraud=%s explain=%s",
+        get_model_version(), score, is_fraud, explain,
     )
-    return PredictResponse(
+
+    base = PredictResponse(
         model_name=MODEL_NAME,
         model_version=get_model_version(),
         fraud_score=score,
         is_fraud=is_fraud,
         threshold=threshold,
+    )
+
+    if not explain:
+        return base
+
+    # Mode explain: hitung top 8 fitur dengan confidence score.
+    raw_importance = get_feature_importance()
+    if not raw_importance:
+        return ExplainResponse(
+            model_name=base.model_name,
+            model_version=base.model_version,
+            fraud_score=base.fraud_score,
+            is_fraud=base.is_fraud,
+            threshold=base.threshold,
+            top_features=[],
+        )
+
+    max_imp = max(imp for _feat, imp in raw_importance)
+    ranked = sorted(raw_importance, key=lambda x: x[1], reverse=True)[:8]
+    top_features = [
+        FeatureImportance(
+            feature=feat,
+            importance=imp,
+            confidence=round(imp / max_imp, 4) if max_imp else 0.0,
+        )
+        for feat, imp in ranked
+    ]
+
+    return ExplainResponse(
+        model_name=base.model_name,
+        model_version=base.model_version,
+        fraud_score=base.fraud_score,
+        is_fraud=base.is_fraud,
+        threshold=base.threshold,
+        top_features=top_features,
     )
 
 
