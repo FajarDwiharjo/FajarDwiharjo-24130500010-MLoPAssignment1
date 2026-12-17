@@ -37,4 +37,20 @@ VERSION_PATH = os.environ.get("VERSION_PATH", "models/model_version.txt")
 # can never disagree.
 MODEL_NAME = os.environ.get("MODEL_NAME", "fraud-hgb")
 
-__all__ = ["API_KEY", "MODEL_PATH", "THRESHOLD_PATH", "VERSION_PATH", "MODEL_NAME"]
+# MLflow tracking configuration (optional, used for tracing / logging prediksi).
+MLFLOW_TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000")
+MLFLOW_EXPERIMENT_NAME = os.environ.get("MLFLOW_EXPERIMENT_NAME", "fraud-scoring")
+MLFLOW_TRACKING_USERNAME = os.environ.get("MLFLOW_TRACKING_USERNAME", "")
+MLFLOW_TRACKING_PASSWORD = os.environ.get("MLFLOW_TRACKING_PASSWORD", "")
+
+__all__ = [
+    "API_KEY",
+    "MODEL_PATH",
+    "THRESHOLD_PATH",
+    "VERSION_PATH",
+    "MODEL_NAME",
+    "MLFLOW_TRACKING_URI",
+    "MLFLOW_EXPERIMENT_NAME",
+    "MLFLOW_TRACKING_USERNAME",
+    "MLFLOW_TRACKING_PASSWORD",
+]
