@@ -140,8 +140,8 @@ async def predict(
     # Buka span MLflow secara manual (tanpa with-statement) agar __exit__
     # tidak menunda response klien saat MLflow server tidak terjangkau.
     try:
-        span = mlflow.start_span(name="predict")
-        span.__enter__()
+        span_cm = mlflow.start_span(name="predict")
+        span = span_cm.__enter__()
     except Exception:  # pragma: no cover - MLflow server tidak tersedia
         span = _NoOpSpan()
 
