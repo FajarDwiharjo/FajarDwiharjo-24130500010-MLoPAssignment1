@@ -64,6 +64,17 @@ class _NoOpSpan:
         return False
 
 
+_experiment_ready = False
+
+
+def _ensure_experiment() -> None:
+    """Point MLflow traces at MLFLOW_EXPERIMENT_NAME (once, lazily)."""
+    global _experiment_ready
+    if not _experiment_ready:
+        mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
+        _experiment_ready = True
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # noqa: ARG001
     """Startup: refuse to run without API_KEY or a loadable model. Load once."""
@@ -140,6 +151,7 @@ async def predict(
     # Buka span MLflow secara manual (tanpa with-statement) agar __exit__
     # tidak menunda response klien saat MLflow server tidak terjangkau.
     try:
+        _ensure_experiment()
         span_cm = mlflow.start_span(name="predict")
         span = span_cm.__enter__()
     except Exception:  # pragma: no cover - MLflow server tidak tersedia
